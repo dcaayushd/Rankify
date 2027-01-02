@@ -28,6 +28,15 @@ class Speed(Enum):
     VERY_SLOW = "very_slow"  # > 1s per query
 
 
+SPEED_ORDER: Dict[Speed, int] = {
+    Speed.VERY_FAST: 0,
+    Speed.FAST: 1,
+    Speed.MEDIUM: 2,
+    Speed.SLOW: 3,
+    Speed.VERY_SLOW: 4,
+}
+
+
 class Accuracy(Enum):
     """Model accuracy categories."""
     BASIC = "basic"
@@ -57,7 +66,11 @@ class ModelMetadata:
         """Check if model matches user constraints."""
         if constraints.get("gpu") is False and self.gpu_required:
             return False
-        if constraints.get("max_memory_mb") and self.memory_mb > constraints["max_memory_mb"]:
+        max_memory_mb = constraints.get("max_memory_mb")
+        if max_memory_mb is not None and self.memory_mb > max_memory_mb:
+            return False
+        max_speed = constraints.get("max_speed")
+        if max_speed is not None and SPEED_ORDER[self.speed] > SPEED_ORDER[max_speed]:
             return False
         if constraints.get("api_only") is True and not self.api_required:
             return False

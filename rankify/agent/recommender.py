@@ -183,9 +183,10 @@ class RankifyRecommender:
         """Recommend production-ready models (fast, reliable)."""
         constraints = {
             "gpu": gpu_available,
-            "api_only": api_allowed,
             "prefer_speed": True,
         }
+        if not api_allowed:
+            constraints["no_api"] = True
         return self.recommend(task="search", constraints=constraints, include_reranker=True)
     
     def _parse_task_type(self, task: str) -> TaskType:
